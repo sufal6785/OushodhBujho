@@ -1,5 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
-import { Languages, Pill, ShieldAlert } from 'lucide-react'
+import { Languages, ShieldAlert } from 'lucide-react'
+import BrandLogo from './components/BrandLogo'
 import Screen1Capture from './components/Screen1Capture'
 import Screen2Verify from './components/Screen2Verify'
 import Screen3Pricing from './components/Screen3Pricing'
@@ -144,9 +145,7 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
-              <Pill className="h-5 w-5" />
-            </div>
+            <BrandLogo className="h-10 w-10 shrink-0 rounded-xl shadow-sm" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-lg font-extrabold tracking-tight text-slate-900">

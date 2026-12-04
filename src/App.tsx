@@ -267,11 +267,6 @@ export default function App() {
           />
         )}
       </main>
-
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-        Team <strong>JU_Not_Coders</strong> (Jahangirnagar University) · Aethermind 2026 Round 1
-        Static Mockup · MIT License · SDG Target 3.8 & Target 3.d
-      </footer>
     </div>
   )
 }

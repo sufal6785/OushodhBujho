@@ -2,8 +2,9 @@ import { useMemo, useState, type ChangeEvent } from 'react'
 import { Languages, Pill, ShieldAlert } from 'lucide-react'
 import Screen1Capture from './components/Screen1Capture'
 import Screen2Verify from './components/Screen2Verify'
+import Screen3Pricing from './components/Screen3Pricing'
 import { MOCK_PRESCRIPTIONS, UI_TEXT } from './data/mockPrescriptions'
-import type { Language } from './types/rx'
+import type { Language, PriceSummary } from './types/rx'
 
 export default function App() {
   const [lang, setLang] = useState<Language>('en')
@@ -20,6 +21,16 @@ export default function App() {
     })
     return init
   })
+  const [selectedGenericChoice, setSelectedGenericChoice] = useState<Record<string, number>>(() => {
+    const init: Record<string, number> = {}
+    MOCK_PRESCRIPTIONS.forEach((rx) => {
+      rx.items.forEach((it) => {
+        init[it.id] = 0
+      })
+    })
+    return init
+  })
+  const [partnerModalOpen, setPartnerModalOpen] = useState<boolean>(false)
 
   const t = UI_TEXT[lang]
   const activeRx = useMemo(
@@ -30,6 +41,24 @@ export default function App() {
     () => activeRx.items.find((i) => i.id === selectedItemId) || activeRx.items[0],
     [activeRx, selectedItemId]
   )
+
+  const priceSummary = useMemo<PriceSummary>(() => {
+    let prescribedTotal = 0
+    let optimizedTotal = 0
+    activeRx.items.forEach((it) => {
+      const base = it.prescribedBrand.unitPrice * it.qty
+      const choiceIdx = selectedGenericChoice[it.id] ?? 0
+      const chosenAlt =
+        choiceIdx === -1
+          ? it.prescribedBrand
+          : it.alternatives[choiceIdx] || it.prescribedBrand
+      prescribedTotal += base
+      optimizedTotal += chosenAlt.unitPrice * it.qty
+    })
+    const saved = Math.max(0, prescribedTotal - optimizedTotal)
+    const pct = prescribedTotal > 0 ? Math.round((saved / prescribedTotal) * 100) : 0
+    return { prescribedTotal, optimizedTotal, saved, pct }
+  }, [activeRx, selectedGenericChoice])
 
   const handleSelectSample = (rxId: string) => {
     setUploadedPreviewUrl(null)
@@ -144,6 +173,22 @@ export default function App() {
               confirmAllInActiveRx()
               setActiveScreen(3)
             }}
+          />
+        )}
+
+        {activeScreen === 3 && (
+          <Screen3Pricing
+            lang={lang}
+            t={t}
+            activeRx={activeRx}
+            priceSummary={priceSummary}
+            selectedGenericChoice={selectedGenericChoice}
+            onChangeChoice={(itemId, idx) =>
+              setSelectedGenericChoice((prev) => ({ ...prev, [itemId]: idx }))
+            }
+            partnerModalOpen={partnerModalOpen}
+            onTogglePartnerModal={setPartnerModalOpen}
+            onNext={() => setActiveScreen(4)}
           />
         )}
       </main>

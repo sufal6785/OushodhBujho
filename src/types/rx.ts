@@ -83,6 +83,7 @@ export interface RxItem {
   generic: string
   dosageCode: string
   dosageBn: string
+  dosagePhoneticBn: string
   dosageEn: string
   qty: number
   prescribedBrand: BrandOption

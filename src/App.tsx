@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Languages, ShieldAlert } from 'lucide-react'
 import BrandLogo from './components/BrandLogo'
 import Screen1Capture from './components/Screen1Capture'
@@ -35,8 +35,32 @@ export default function App() {
   })
   const [partnerModalOpen, setPartnerModalOpen] = useState<boolean>(false)
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false)
+  const [speakingItemId, setSpeakingItemId] = useState<string | null>(null)
+  const [audioNotice, setAudioNotice] = useState<'native-bn' | 'phonetic-bn' | null>(null)
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([])
+  const speechTokenRef = useRef<number>(0)
   const [checkedDoses, setCheckedDoses] = useState<Record<string, boolean>>({})
   const [awareFilter, setAwareFilter] = useState<AwareFilter>('ALL')
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+    const loadVoices = () => setAvailableVoices(window.speechSynthesis.getVoices())
+    loadVoices()
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices)
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices)
+      window.speechSynthesis.cancel()
+    }
+  }, [])
+
+  const stopSpeech = () => {
+    speechTokenRef.current += 1
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+    }
+    setIsSpeaking(false)
+    setSpeakingItemId(null)
+  }
 
   const t = UI_TEXT[lang]
   const activeRx = useMemo(
@@ -67,6 +91,8 @@ export default function App() {
   }, [activeRx, selectedGenericChoice])
 
   const handleSelectSample = (rxId: string) => {
+    stopSpeech()
+    setAudioNotice(null)
     setUploadedPreviewUrl(null)
     setSelectedRxId(rxId)
     const rx = MOCK_PRESCRIPTIONS.find((r) => r.id === rxId)
@@ -105,24 +131,61 @@ export default function App() {
       return
     }
     if (isSpeaking) {
-      window.speechSynthesis.cancel()
-      setIsSpeaking(false)
+      stopSpeech()
       return
     }
-    const textToSpeak = activeRx.items
-      .map((it, idx) =>
-        lang === 'bn'
-          ? `ওষুধ ${idx + 1}: ${confirmedMap[it.id] || it.confirmedBrand}। ${it.dosageBn}।`
-          : `Medicine ${idx + 1}: ${confirmedMap[it.id] || it.confirmedBrand}. ${it.dosageEn}.`
-      )
-      .join(' ')
-    const utter = new SpeechSynthesisUtterance(textToSpeak)
-    utter.lang = lang === 'bn' ? 'bn-BD' : 'en-US'
-    utter.rate = 0.95
-    utter.onend = () => setIsSpeaking(false)
-    utter.onerror = () => setIsSpeaking(false)
+
+    const voices =
+      availableVoices.length > 0 ? availableVoices : window.speechSynthesis.getVoices()
+    const bnVoice =
+      voices.find((v) => v.lang.toLowerCase() === 'bn-bd') ||
+      voices.find((v) => v.lang.toLowerCase().startsWith('bn'))
+    const enVoice =
+      voices.find((v) => v.lang.toLowerCase().startsWith('en') && v.default) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith('en')) ||
+      voices[0]
+
+    window.speechSynthesis.cancel()
+    const token = ++speechTokenRef.current
+    setAudioNotice(bnVoice ? 'native-bn' : 'phonetic-bn')
     setIsSpeaking(true)
-    window.speechSynthesis.speak(utter)
+
+    const speakIndex = (idx: number) => {
+      if (speechTokenRef.current !== token) return
+      if (idx >= activeRx.items.length) {
+        setIsSpeaking(false)
+        setSpeakingItemId(null)
+        return
+      }
+      const it = activeRx.items[idx]
+      const brand = confirmedMap[it.id] || it.confirmedBrand
+      const text = bnVoice
+        ? `ওষুধ ${idx + 1}: ${brand}। ${it.dosageBn}।`
+        : `Medicine ${idx + 1}: ${brand}. ${it.dosagePhoneticBn}`
+
+      const utter = new SpeechSynthesisUtterance(text)
+      if (bnVoice) {
+        utter.voice = bnVoice
+        utter.lang = bnVoice.lang
+        utter.rate = 0.94
+      } else {
+        if (enVoice) utter.voice = enVoice
+        utter.lang = enVoice?.lang || 'en-US'
+        utter.rate = 0.88
+      }
+
+      setSpeakingItemId(it.id)
+      utter.onend = () => speakIndex(idx + 1)
+      utter.onerror = () => {
+        if (speechTokenRef.current === token) {
+          setIsSpeaking(false)
+          setSpeakingItemId(null)
+        }
+      }
+      window.speechSynthesis.speak(utter)
+    }
+
+    speakIndex(0)
   }
 
   const handleDownloadCsv = () => {
@@ -177,7 +240,10 @@ export default function App() {
                 <button
                   key={step.id}
                   type="button"
-                  onClick={() => setActiveScreen(step.id)}
+                  onClick={() => {
+                    stopSpeech()
+                    setActiveScreen(step.id)
+                  }}
                   className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     active
                       ? 'bg-teal-700 text-white shadow-sm'
@@ -248,12 +314,17 @@ export default function App() {
             activeRx={activeRx}
             confirmedMap={confirmedMap}
             isSpeaking={isSpeaking}
+            speakingItemId={speakingItemId}
+            audioNotice={audioNotice}
             checkedDoses={checkedDoses}
             onToggleAudio={handleToggleAudio}
             onToggleDose={(itemId) =>
               setCheckedDoses((prev) => ({ ...prev, [itemId]: !prev[itemId] }))
             }
-            onNext={() => setActiveScreen(5)}
+            onNext={() => {
+              stopSpeech()
+              setActiveScreen(5)
+            }}
           />
         )}
 

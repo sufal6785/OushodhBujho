@@ -7,6 +7,8 @@ interface Screen4SafetyProps {
   activeRx: RxSample
   confirmedMap: Record<string, string>
   isSpeaking: boolean
+  speakingItemId: string | null
+  audioNotice: 'native-bn' | 'phonetic-bn' | null
   checkedDoses: Record<string, boolean>
   onToggleAudio: () => void
   onToggleDose: (itemId: string) => void
@@ -19,6 +21,8 @@ export default function Screen4Safety({
   activeRx,
   confirmedMap,
   isSpeaking,
+  speakingItemId,
+  audioNotice,
   checkedDoses,
   onToggleAudio,
   onToggleDose,
@@ -44,6 +48,27 @@ export default function Screen4Safety({
           {isSpeaking ? t.stopAudio : t.playAudio}
         </button>
       </div>
+
+      {audioNotice && (
+        <div
+          className={`rounded-xl border px-4 py-2.5 text-xs flex items-center gap-2 ${
+            audioNotice === 'native-bn'
+              ? 'border-teal-200 bg-teal-50 text-teal-900'
+              : 'border-sky-200 bg-sky-50 text-sky-900'
+          }`}
+        >
+          <Volume2 className="h-4 w-4 shrink-0" />
+          <span>
+            {audioNotice === 'native-bn'
+              ? lang === 'bn'
+                ? 'ডিভাইসের নেটিভ বাংলা ভয়েস (bn-BD) দিয়ে ডোজ গাইড পড়া হচ্ছে।'
+                : 'Speaking with your browser’s native Bengali (bn-BD) voice.'
+              : lang === 'bn'
+                ? 'এই ব্রাউজারে বাংলা ভয়েস প্যাক না থাকায় সহজবোধ্য ফনেটিক বাংলায় (যেমন: "Shokaale ek-ti, raate ek-ti") পড়ে শোনানো হচ্ছে। Android/Edge-এ নেটিভ বাংলা ভয়েস স্বয়ংক্রিয়ভাবে চালু হয়।'
+                : 'No Bengali OS voice detected in this browser—playing phonetic Bangla ("Shokaale ek-ti, raate ek-ti") so dosing remains audible. Native বাংলা voice plays automatically on Android Chrome / Edge.'}
+          </span>
+        </div>
+      )}
 
       {activeRx.interactions.length > 0 ? (
         <div className="space-y-3">
@@ -74,11 +99,16 @@ export default function Screen4Safety({
         {activeRx.items.map((item) => {
           const isWatch = item.awareClass === 'Watch'
           const taken = Boolean(checkedDoses[item.id])
+          const isCurrentlySpoken = speakingItemId === item.id
           return (
             <div
               key={item.id}
-              className={`rounded-xl border bg-white p-4 shadow-sm ${
-                isWatch ? 'border-amber-300' : 'border-slate-200'
+              className={`rounded-xl border bg-white p-4 shadow-sm transition ${
+                isCurrentlySpoken
+                  ? 'border-teal-600 ring-2 ring-teal-500/40 bg-teal-50/30'
+                  : isWatch
+                    ? 'border-amber-300'
+                    : 'border-slate-200'
               }`}
             >
               <div className="flex items-start justify-between gap-2">

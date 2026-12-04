@@ -4,7 +4,8 @@ import Screen1Capture from './components/Screen1Capture'
 import Screen2Verify from './components/Screen2Verify'
 import Screen3Pricing from './components/Screen3Pricing'
 import Screen4Safety from './components/Screen4Safety'
-import { MOCK_PRESCRIPTIONS, UI_TEXT } from './data/mockPrescriptions'
+import Screen5Pharmacy, { type AwareFilter } from './components/Screen5Pharmacy'
+import { MOCK_PHARMACY_LOGS, MOCK_PRESCRIPTIONS, UI_TEXT } from './data/mockPrescriptions'
 import type { Language, PriceSummary } from './types/rx'
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
   const [partnerModalOpen, setPartnerModalOpen] = useState<boolean>(false)
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false)
   const [checkedDoses, setCheckedDoses] = useState<Record<string, boolean>>({})
+  const [awareFilter, setAwareFilter] = useState<AwareFilter>('ALL')
 
   const t = UI_TEXT[lang]
   const activeRx = useMemo(
@@ -120,6 +122,21 @@ export default function App() {
     utter.onerror = () => setIsSpeaking(false)
     setIsSpeaking(true)
     window.speechSynthesis.speak(utter)
+  }
+
+  const handleDownloadCsv = () => {
+    const header = 'LogID,Time,RxSource,Antibiotic,AWaRe,DDIFlag,BDTSaved,Pharmacist\n'
+    const rows = MOCK_PHARMACY_LOGS.map(
+      (l) =>
+        `${l.id},${l.time},"${l.rxSource}","${l.antibiotic}",${l.aware},"${l.ddiFlag}",${l.bdtSaved},"${l.dispensedBy}"`
+    ).join('\n')
+    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'oushodhbujho_pharmacy_stewardship_demo.csv'
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -238,6 +255,15 @@ export default function App() {
               setCheckedDoses((prev) => ({ ...prev, [itemId]: !prev[itemId] }))
             }
             onNext={() => setActiveScreen(5)}
+          />
+        )}
+
+        {activeScreen === 5 && (
+          <Screen5Pharmacy
+            t={t}
+            awareFilter={awareFilter}
+            onChangeFilter={setAwareFilter}
+            onDownloadCsv={handleDownloadCsv}
           />
         )}
       </main>

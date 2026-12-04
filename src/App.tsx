@@ -1,23 +1,63 @@
-import { useState, type ChangeEvent } from 'react'
+import { useMemo, useState, type ChangeEvent } from 'react'
 import { Languages, Pill, ShieldAlert } from 'lucide-react'
 import Screen1Capture from './components/Screen1Capture'
-import { UI_TEXT } from './data/mockPrescriptions'
+import Screen2Verify from './components/Screen2Verify'
+import { MOCK_PRESCRIPTIONS, UI_TEXT } from './data/mockPrescriptions'
 import type { Language } from './types/rx'
 
 export default function App() {
   const [lang, setLang] = useState<Language>('en')
   const [activeScreen, setActiveScreen] = useState<number>(1)
+  const [selectedRxId, setSelectedRxId] = useState<string>(MOCK_PRESCRIPTIONS[0].id)
+  const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState<string | null>(null)
+  const [selectedItemId, setSelectedItemId] = useState<string>(MOCK_PRESCRIPTIONS[0].items[0].id)
+  const [confirmedMap, setConfirmedMap] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {}
+    MOCK_PRESCRIPTIONS.forEach((rx) => {
+      rx.items.forEach((it) => {
+        if (!it.needsReview) init[it.id] = it.confirmedBrand
+      })
+    })
+    return init
+  })
 
   const t = UI_TEXT[lang]
+  const activeRx = useMemo(
+    () => MOCK_PRESCRIPTIONS.find((r) => r.id === selectedRxId) || MOCK_PRESCRIPTIONS[0],
+    [selectedRxId]
+  )
+  const selectedItem = useMemo(
+    () => activeRx.items.find((i) => i.id === selectedItemId) || activeRx.items[0],
+    [activeRx, selectedItemId]
+  )
 
-  const handleSelectSample = (_rxId: string) => {
+  const handleSelectSample = (rxId: string) => {
+    setUploadedPreviewUrl(null)
+    setSelectedRxId(rxId)
+    const rx = MOCK_PRESCRIPTIONS.find((r) => r.id === rxId)
+    if (rx && rx.items.length > 0) setSelectedItemId(rx.items[0].id)
     setActiveScreen(2)
   }
 
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      setActiveScreen(2)
-    }
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadedPreviewUrl(URL.createObjectURL(file))
+    setActiveScreen(2)
+  }
+
+  const confirmItemCandidate = (itemId: string, brandName: string) => {
+    setConfirmedMap((prev) => ({ ...prev, [itemId]: brandName }))
+  }
+
+  const confirmAllInActiveRx = () => {
+    setConfirmedMap((prev) => {
+      const next = { ...prev }
+      activeRx.items.forEach((it) => {
+        if (!next[it.id]) next[it.id] = it.confirmedBrand
+      })
+      return next
+    })
   }
 
   return (
@@ -86,6 +126,24 @@ export default function App() {
             t={t}
             onSelectSample={handleSelectSample}
             onFileUpload={handleFileUpload}
+          />
+        )}
+
+        {activeScreen === 2 && (
+          <Screen2Verify
+            t={t}
+            activeRx={activeRx}
+            selectedItem={selectedItem}
+            confirmedMap={confirmedMap}
+            uploadedPreviewUrl={uploadedPreviewUrl}
+            onSelectSample={handleSelectSample}
+            onSelectItem={setSelectedItemId}
+            onConfirmCandidate={confirmItemCandidate}
+            onConfirmAll={confirmAllInActiveRx}
+            onUnlockNext={() => {
+              confirmAllInActiveRx()
+              setActiveScreen(3)
+            }}
           />
         )}
       </main>

@@ -3,6 +3,7 @@ import { Languages, Pill, ShieldAlert } from 'lucide-react'
 import Screen1Capture from './components/Screen1Capture'
 import Screen2Verify from './components/Screen2Verify'
 import Screen3Pricing from './components/Screen3Pricing'
+import Screen4Safety from './components/Screen4Safety'
 import { MOCK_PRESCRIPTIONS, UI_TEXT } from './data/mockPrescriptions'
 import type { Language, PriceSummary } from './types/rx'
 
@@ -31,6 +32,8 @@ export default function App() {
     return init
   })
   const [partnerModalOpen, setPartnerModalOpen] = useState<boolean>(false)
+  const [isSpeaking, setIsSpeaking] = useState<boolean>(false)
+  const [checkedDoses, setCheckedDoses] = useState<Record<string, boolean>>({})
 
   const t = UI_TEXT[lang]
   const activeRx = useMemo(
@@ -87,6 +90,36 @@ export default function App() {
       })
       return next
     })
+  }
+
+  const handleToggleAudio = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      alert(
+        lang === 'bn'
+          ? 'আপনার ব্রাউজারে অডিও প্লেব্যাক সাপোর্ট করছে না, তবে নিচের সময়সূচি পড়তে পারেন।'
+          : 'Web Speech audio is not supported in this browser; please read the schedule cards below.'
+      )
+      return
+    }
+    if (isSpeaking) {
+      window.speechSynthesis.cancel()
+      setIsSpeaking(false)
+      return
+    }
+    const textToSpeak = activeRx.items
+      .map((it, idx) =>
+        lang === 'bn'
+          ? `ওষুধ ${idx + 1}: ${confirmedMap[it.id] || it.confirmedBrand}। ${it.dosageBn}।`
+          : `Medicine ${idx + 1}: ${confirmedMap[it.id] || it.confirmedBrand}. ${it.dosageEn}.`
+      )
+      .join(' ')
+    const utter = new SpeechSynthesisUtterance(textToSpeak)
+    utter.lang = lang === 'bn' ? 'bn-BD' : 'en-US'
+    utter.rate = 0.95
+    utter.onend = () => setIsSpeaking(false)
+    utter.onerror = () => setIsSpeaking(false)
+    setIsSpeaking(true)
+    window.speechSynthesis.speak(utter)
   }
 
   return (
@@ -189,6 +222,22 @@ export default function App() {
             partnerModalOpen={partnerModalOpen}
             onTogglePartnerModal={setPartnerModalOpen}
             onNext={() => setActiveScreen(4)}
+          />
+        )}
+
+        {activeScreen === 4 && (
+          <Screen4Safety
+            lang={lang}
+            t={t}
+            activeRx={activeRx}
+            confirmedMap={confirmedMap}
+            isSpeaking={isSpeaking}
+            checkedDoses={checkedDoses}
+            onToggleAudio={handleToggleAudio}
+            onToggleDose={(itemId) =>
+              setCheckedDoses((prev) => ({ ...prev, [itemId]: !prev[itemId] }))
+            }
+            onNext={() => setActiveScreen(5)}
           />
         )}
       </main>

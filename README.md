@@ -9,7 +9,7 @@
 | Round 1 deliverable | Link |
 |---|---|
 | Live frontend prototype | https://oushodhbujho.vercel.app |
-| Pitch deck (PDF, 7 slides) | [Google Drive PDF](https://drive.google.com/file/d/1bMmgtR5m1ofyp-slzcLWdTYPhHYVMCnq/view?usp=sharing) · [Mirror Link](https://drive.google.com/file/d/1kVCz0Gn3Eny_yrrs_h_JBEk9Wpesrb28/view?usp=sharing) · copy in [`docs/OushodhBujho.pdf`](docs/OushodhBujho.pdf) |
+| Pitch deck (PDF, 7 slides) | [Google Drive PDF](https://drive.google.com/file/d/1bMmgtR5m1ofyp-slzcLWdTYPhHYVMCnq/view?usp=sharing) · [Alternate Link](https://drive.google.com/file/d/1kVCz0Gn3Eny_yrrs_h_JBEk9Wpesrb28/view?usp=sharing) · copy in [`docs/OushodhBujho.pdf`](docs/OushodhBujho.pdf) |
 | 3-minute video pitch | https://www.youtube.com/watch?v=I6hS3xehnUM |
 | Source code (this repo, MIT) | https://github.com/sufal6785/OushodhBujho |
 
@@ -61,10 +61,14 @@ The Round 1 prototype is a responsive **React + TypeScript + Tailwind CSS** web 
 
 **About photo upload and audio playback:** in Round 1 there is no backend or trained OCR model. An uploaded image stays in the browser (`URL.createObjectURL`) as a client-side preview only and never leaves the device, while the interactive bounding boxes showcase hardcoded Bangladeshi prescription presets (`MOCK_PRESCRIPTIONS`). Client-side dosing audio uses browser-native `speechSynthesis` (`bn-BD` voice where installed, or automatic phonetic Bangla speech fallback on desktop browsers without Bengali OS TTS packs). The live PyTorch TrOCR + OpenCV pipeline arrives in the build phase.
 
-| | | |
-|---|---|---|
-| ![Screen 1 - Capture](docs/screenshots/Screen1_Capture.png) | ![Screen 2 - Verify OCR](docs/screenshots/Screen2_Verify_OCR.png) | ![Screen 3 - BDT Savings](docs/screenshots/Screen3_BDT_Save.png) |
-| ![Screen 4 - Safety & Audio](docs/screenshots/Screen4_Safety.png) | ![Screen 5 - Pharmacy Pro](docs/screenshots/Screen5_Pharmacy_Pro.png) | |
+| | |
+|---|---|
+| ![Screen 1 — Capture & Sample Rx](docs/screenshots/Screen1_Capture.png) | ![Screen 2 — Verify OCR](docs/screenshots/Screen2_Verify_OCR.png) |
+| ![Screen 3 — BDT Savings](docs/screenshots/Screen3_BDT_Save.png) | ![Screen 4 — Safety & Bangla Audio](docs/screenshots/Screen4_Safety.png) |
+
+**Screen 5 — Model Pharmacy Pro AMR Dashboard:**
+
+![Screen 5 — Model Pharmacy Pro](docs/screenshots/Screen5_Pharmacy_Pro.png)
 
 ### Run locally
 
@@ -157,8 +161,8 @@ src/
     Screen4Safety.tsx                   Screen 4: DDInter 2.0 + WHO AWaRe + Bangla audio dosing
     Screen5Pharmacy.tsx                 Screen 5: Model Pharmacy Pro AMR stewardship dashboard
 docs/
-  OushodhBujho.pdf                       7-slide pitch deck & Lean Canvas
-  screenshots/                          Round 1 static prototype screenshots (Screens 1–5)
+  OushodhBujho.pdf                      7-slide pitch deck & Lean Canvas
+  screenshots/                          Round 1 UI screenshots (Screens 1–5)
 LICENSE                                 MIT License
 ```
 
@@ -185,8 +189,9 @@ No external AI API is called by the Round 1 prototype. All prescription pads in 
 
 ## Team & contributors
 
-- **Team JU_Not_Coders** — Jahangirnagar University (Team Lead: [@sufal6785](https://github.com/sufal6785) · [Contributors](https://github.com/sufal6785/OushodhBujho/graphs/contributors))
-- During the build phase (Dec 11–20), every registered member who writes code commits from their own GitHub account, as the rulebook requires.
+**Team JU_Not_Coders** (Jahangirnagar University) — lead repository maintainer [@sufal6785](https://github.com/sufal6785) and [all contributors](https://github.com/sufal6785/OushodhBujho/graphs/contributors).
+
+During the build phase (Dec 11–20), every registered member who writes code commits from their own GitHub account, as the rulebook requires.
 
 ## License
 

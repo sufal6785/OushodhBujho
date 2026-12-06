@@ -4,13 +4,13 @@
 
 **Aethermind 2026** · National Innovation Challenge by BRAC University Computer Club (BUCC)  
 **Track:** Medical and Healthcare · **Main UN SDG target:** 3.8 (secondary: 3.d)  
-**Team JU_Not_Coders** · Team ID `[TODO: ADD_TEAM_ID]`
+**Team JU_Not_Coders** · Jahangirnagar University
 
 | Round 1 deliverable | Link |
 |---|---|
 | Live frontend prototype | https://oushodhbujho.vercel.app |
-| Pitch deck (PDF, 7 slides) | `[TODO: ADD_GOOGLE_DRIVE_PDF_LINK]` · copy in [`docs/OushodhBujho_Pitch_Deck.pdf`](docs/OushodhBujho_Pitch_Deck.pdf) |
-| 3-minute video pitch | `[TODO: ADD_YOUTUBE_VIDEO_LINK]` |
+| Pitch deck (PDF, 7 slides) | [Google Drive PDF](https://drive.google.com/file/d/1bMmgtR5m1ofyp-slzcLWdTYPhHYVMCnq/view?usp=sharing) · [Mirror Link](https://drive.google.com/file/d/1kVCz0Gn3Eny_yrrs_h_JBEk9Wpesrb28/view?usp=sharing) · copy in [`docs/OushodhBujho.pdf`](docs/OushodhBujho.pdf) |
+| 3-minute video pitch | https://www.youtube.com/watch?v=I6hS3xehnUM |
 | Source code (this repo, MIT) | https://github.com/sufal6785/OushodhBujho |
 
 > **Round 1 status:** this repository holds only a **static frontend mockup and documentation**, as the rulebook requires until 11 Dec 2026, 12:00 PM. No backend, database, external API calls or AI/ML code is included yet. **All prescription scans, prices and pharmacy logs in the prototype are hardcoded demo data** and are clearly labelled as such on screen.
@@ -63,8 +63,8 @@ The Round 1 prototype is a responsive **React + TypeScript + Tailwind CSS** web 
 
 | | | |
 |---|---|---|
-| ![Screen 1 - Capture](docs/screenshots/1-capture.png) | ![Screen 2 - Verify OCR](docs/screenshots/2-verify.png) | ![Screen 3 - BDT Savings](docs/screenshots/3-pricing.png) |
-| ![Screen 4 - Safety & Audio](docs/screenshots/4-safety.png) | ![Screen 5 - Pharmacy Pro](docs/screenshots/5-pharmacy.png) | `[TODO: Optional Bangla UI view]` |
+| ![Screen 1 - Capture](docs/screenshots/Screen1_Capture.png) | ![Screen 2 - Verify OCR](docs/screenshots/Screen2_Verify_OCR.png) | ![Screen 3 - BDT Savings](docs/screenshots/Screen3_BDT_Save.png) |
+| ![Screen 4 - Safety & Audio](docs/screenshots/Screen4_Safety.png) | ![Screen 5 - Pharmacy Pro](docs/screenshots/Screen5_Pharmacy_Pro.png) | |
 
 ### Run locally
 
@@ -157,9 +157,8 @@ src/
     Screen4Safety.tsx                   Screen 4: DDInter 2.0 + WHO AWaRe + Bangla audio dosing
     Screen5Pharmacy.tsx                 Screen 5: Model Pharmacy Pro AMR stewardship dashboard
 docs/
-  OushodhBujho_Pitch_Deck.pdf           7-slide pitch deck & Lean Canvas
-  video-script.md                       3-minute video pitch script & shot cues
-  screenshots/                          Round 1 static prototype screenshots
+  OushodhBujho.pdf                       7-slide pitch deck & Lean Canvas
+  screenshots/                          Round 1 static prototype screenshots (Screens 1–5)
 LICENSE                                 MIT License
 ```
 
@@ -186,13 +185,8 @@ No external AI API is called by the Round 1 prototype. All prescription pads in 
 
 ## Team & contributors
 
-| Member | Role | GitHub |
-|---|---|---|
-| `[TODO: Member 1 Name]` | Team Leader | [@sufal6785](https://github.com/sufal6785) |
-| `[TODO: Member 2 Name]` | Team member | `[TODO: @github_handle_2]` |
-| `[TODO: Member 3 Name]` | Team member | `[TODO: @github_handle_3]` |
-
-During the build phase (Dec 11–20), every registered member who writes code commits from their own GitHub account, as the rulebook requires.
+- **Team JU_Not_Coders** — Jahangirnagar University (Team Lead: [@sufal6785](https://github.com/sufal6785) · [Contributors](https://github.com/sufal6785/OushodhBujho/graphs/contributors))
+- During the build phase (Dec 11–20), every registered member who writes code commits from their own GitHub account, as the rulebook requires.
 
 ## License
 

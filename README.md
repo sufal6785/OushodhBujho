@@ -8,7 +8,7 @@
 
 | Round 1 deliverable | Link |
 |---|---|
-| Live frontend prototype | https://oushodhbujho.vercel.app |
+| Live frontend prototype | https://oushodhbujho.vercel.app · [Backup Mirror (GitHub Pages)](https://sufal6785.github.io/OushodhBujho/) |
 | Pitch deck (PDF, 7 slides) | [Google Drive PDF](https://drive.google.com/file/d/1bMmgtR5m1ofyp-slzcLWdTYPhHYVMCnq/view?usp=sharing) · [Alternate Link](https://drive.google.com/file/d/1kVCz0Gn3Eny_yrrs_h_JBEk9Wpesrb28/view?usp=sharing) · copy in [`docs/OushodhBujho.pdf`](docs/OushodhBujho.pdf) |
 | 3-minute video pitch | https://www.youtube.com/watch?v=I6hS3xehnUM |
 | Source code (this repo, MIT) | https://github.com/sufal6785/OushodhBujho |
@@ -87,7 +87,7 @@ Build the static production bundle:
 npm run build
 ```
 
-**Deploy:** import the repo in Vercel (framework preset **Vite**, build command `npm run build`, output directory `dist`).
+**Deploy:** import the repo in Vercel (framework preset **Vite**, build command `npm run build`, output directory `dist`), or enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**) to mirror at `https://sufal6785.github.io/OushodhBujho/`.
 
 ## Planned architecture (build phase, from 11 Dec)
 
@@ -183,7 +183,7 @@ LICENSE                                 MIT License
 | React 18, TypeScript 5, Vite 6, Tailwind CSS v4, Lucide React | Round 1 static frontend UI framework and icons |
 | Browser Web Speech API (`speechSynthesis`) | Client-side Bangla/phonetic dosing audio readout on Screen 4 (no external TTS API calls) |
 | Google Fonts (`Plus Jakarta Sans`, `Noto Sans Bengali`) | Typography in the web prototype |
-| Vercel | Static frontend hosting (`https://oushodhbujho.vercel.app`) |
+| Vercel & GitHub Pages | Static frontend hosting (`https://oushodhbujho.vercel.app` & `https://sufal6785.github.io/OushodhBujho/`) |
 | Planned Round 3 Datasets (from 11 Dec) | *Doctor's Handwritten Prescription BD Dataset* (Kaggle, 4,680 segments), *Assorted Medicine Dataset of Bangladesh* (MedEx, 21k+ drugs), *DDInter 2.0* (302,516 pairs), *WHO AWaRe Classification 2025* |
 
 No external AI API is called by the Round 1 prototype. All prescription pads in `PrescriptionPadSvg.tsx` are client-side SVG illustrations, and uploaded images stay locally in the browser (`URL.createObjectURL`).

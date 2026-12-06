@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { Languages, ShieldAlert } from 'lucide-react'
+import { ArrowLeft, Languages, ShieldAlert } from 'lucide-react'
 import BrandLogo from './components/BrandLogo'
+import LandingPage from './components/LandingPage'
 import Screen1Capture from './components/Screen1Capture'
 import Screen2Verify from './components/Screen2Verify'
 import Screen3Pricing from './components/Screen3Pricing'
@@ -10,6 +11,7 @@ import { MOCK_PHARMACY_LOGS, MOCK_PRESCRIPTIONS, UI_TEXT } from './data/mockPres
 import type { Language, PriceSummary } from './types/rx'
 
 export default function App() {
+  const [showLanding, setShowLanding] = useState<boolean>(true)
   const [lang, setLang] = useState<Language>('en')
   const [activeScreen, setActiveScreen] = useState<number>(1)
   const [selectedRxId, setSelectedRxId] = useState<string>(MOCK_PRESCRIPTIONS[0].id)
@@ -203,15 +205,39 @@ export default function App() {
     URL.revokeObjectURL(url)
   }
 
+  const handleOpenApp = (screen = 1) => {
+    setActiveScreen(screen)
+    setShowLanding(false)
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  if (showLanding) {
+    return (
+      <LandingPage
+        lang={lang}
+        onToggleLang={() => setLang((l) => (l === 'en' ? 'bn' : 'en'))}
+        onOpenApp={handleOpenApp}
+      />
+    )
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeech()
+              setShowLanding(true)
+              if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+            className="flex items-center gap-2.5 text-left cursor-pointer group"
+          >
             <BrandLogo className="h-10 w-10 shrink-0 rounded-xl shadow-sm" />
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-lg font-extrabold tracking-tight text-slate-900">
+                <span className="text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-teal-700 transition">
                   {t.brand}
                 </span>
                 <span className="hidden sm:inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 border border-teal-200">
@@ -220,16 +246,30 @@ export default function App() {
               </div>
               <p className="text-xs text-slate-500">{t.brandSub}</p>
             </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setLang((l) => (l === 'en' ? 'bn' : 'en'))}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
-          >
-            <Languages className="h-4 w-4 text-teal-700" />
-            {lang === 'en' ? 'বাংলা' : 'English'}
           </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                stopSpeech()
+                setShowLanding(true)
+                if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {lang === 'bn' ? 'হোম' : 'Overview'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang((l) => (l === 'en' ? 'bn' : 'en'))}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <Languages className="h-4 w-4 text-teal-700" />
+              {lang === 'en' ? 'বাংলা' : 'English'}
+            </button>
+          </div>
         </div>
 
         <nav className="border-t border-slate-100 bg-slate-50/90">

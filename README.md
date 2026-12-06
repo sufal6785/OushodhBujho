@@ -49,7 +49,7 @@ OushodhBujho **assists** patients and pharmacists; it decodes doctor-issued pres
 
 ## Prototype
 
-The Round 1 prototype is a responsive **React + TypeScript + Tailwind CSS** web app (`index.html` + `src/`) supporting mobile and desktop viewports and full runtime switching between **English and Bangla (`বাংলা`)**.
+The Round 1 prototype starts with an **overview landing page** (`LandingPage.tsx`) explaining how the workflow solves Bangladesh's OOP medicine & AMR problem before entering the 5-screen interactive **React + TypeScript + Tailwind CSS** app (`App.tsx`), supporting mobile and desktop viewports and full runtime switching between **English and Bangla (`বাংলা`)**.
 
 | Screen | User | What it shows |
 |---|---|---|
@@ -154,6 +154,7 @@ src/
   data/mockPrescriptions.ts             Hardcoded Round 1 BD Rx presets, prices & Bangla strings
   components/
     BrandLogo.tsx                       Concept A OCR Scan Capsule SVG header component
+    LandingPage.tsx                     Overview landing page ("How it works" & "Why it matters")
     PrescriptionPadSvg.tsx              Interactive simulated Rx pad with clickable bounding boxes
     Screen1Capture.tsx                  Screen 1: Upload preview & sample Rx selector
     Screen2Verify.tsx                   Screen 2: Human-in-the-Loop ink box & Top-3 verifier
